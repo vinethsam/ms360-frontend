@@ -735,23 +735,49 @@ main > .container:has(+ .consultation) {
   .flow-label strong, .flow-label > span, .flow-icon, .workflow-panel .function-content p { color: #101C30; }
 }
 
-/* Desktop chapters use native scrolling and snap only near major section boundaries. */
-@media (min-width: 1024px) and (min-height: 680px) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  html:has(main[data-section-snap]):not(.motion-paused):not(:has(
-    .network:focus-within, .service-directory:focus-within, .connected-layout:focus-within,
-    .industry-layout:focus-within, .approach-tabs:focus-within, .site-footer:focus-within,
-    .menu-open, [data-scroll-restore]
-  )) {
-    scroll-snap-type: y proximity;
-  }
-  main[data-section-snap] > :is(.hero, .why-section, .services-section, .connected-section, .industry-section, .approach-section, .consultation) {
-    scroll-snap-align: start;
-  }
-  main[data-section-snap] + .site-footer { scroll-snap-align: end; }
+
+/* ScrollTrigger owns these desktop entrances. The regular reveal is the fallback. */
+.chapter-live:not(.chapter-compact) .reveal.revealed { animation: none; }
+.chapter-live .workflow-steps li {
+  --step-progress: clamp(0, calc(var(--workflow-reveal, 1) * 2.4 - var(--step-offset, 0)), 1);
+  opacity: calc(0.16 + 0.84 * var(--step-progress));
+  translate: 0 calc((1 - var(--step-progress)) * 7px);
 }
-html:has(main[data-section-snap] :is(.network, .connected-layout, .industry-layout, .approach-tabs):focus-within) {
+.chapter-live .workflow-steps li:nth-child(2) { --step-offset: 0.35; }
+.chapter-live .workflow-steps li:nth-child(3) { --step-offset: 0.70; }
+.chapter-live .workflow-steps li:nth-child(4) { --step-offset: 1.05; }
+.chapter-live .workflow-steps .flow-connector {
+  clip-path: inset(0 calc(clamp(0, 1.3 - var(--step-progress) * 1.3, 1) * 100%) 0 0);
+}
+.chapter-settled :is([data-chapter-title], [data-chapter-copy], .difference-item, .workflow-panel) {
+  opacity: 1 !important;
+  transform: none !important;
+  --workflow-reveal: 1 !important;
+}
+main[data-home] :is(.industry-layout, .approach-tabs).revealed { animation-delay: .1s; }
+html:has(main[data-home] :is(.network, .connected-layout, .industry-layout, .approach-tabs):focus-within) {
   overflow-anchor: none;
 }
+
+.network-wordmark { display: block; width: clamp(98px, 9vw, 137px); height: auto; margin-block: -7px -12px; }
+.network-core .network-platform-label { font-size: 12px; line-height: 1.3; color: var(--text-muted); }
+.services-intro .services-platform-logo { width: 104px; margin-block: 4px -9px; }
+@media print {
+  .chapter-track, .chapter-frame, .chapter-compact :is(.connected-track, .connected-layout) {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    padding: 0 !important;
+    transform: none !important;
+  }
+  .chapter-live :is([data-chapter-title], [data-chapter-copy], .difference-item, .workflow-panel) {
+    opacity: 1 !important;
+    transform: none !important;
+      --workflow-reveal: 1 !important;
+  }
+}
+
+
 .platform-logo { display: block; width: 128px; height: auto; margin-block: 2px -4px; }
 .trademark { margin-top: 22px; color: var(--text-muted); font-size: 12px; }
 .display-settings { position: relative; }
